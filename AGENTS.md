@@ -44,9 +44,9 @@ The flow is the driver's, so the two repositories share one procedure:
 
 4. **Open a PR** against `master` titled `Release x.y.z`. In the body, state
    the validation status: which tiers the compliance suite passed on, against
-   which released driver (the `latest` legs of the push run, or a run of the
-   released-driver workflow pinned to that version), and any known failures
-   with their tickets.
+   which released driver (the pinned driver the push run tests, or a run of
+   the released-driver workflow pinned to that version), and any known
+   failures with their tickets.
 
 5. **Stop there. Do NOT merge the PR, and do NOT create or push the tag.** The
    maintainer reviews, merges, tags `x.y.z`, and the tag publishes through
@@ -109,19 +109,25 @@ The driver and this dialect release independently, so each one's suite says
 what the other may rely on:
 
 - **This dialect must pass against the released driver**, whatever its
-  dependency floor resolves to: the `latest` and `tag` legs, and the
-  released-driver workflow. Those are gating.
-- **Against the driver's `master` the run is informational**, never gating.
-  A failure there is either a driver regression, to be raised on the driver's
-  side, or a dialect change that has to wait for the next driver release.
+  dependency floor resolves to. The on-demand/weekly `released.yml` and
+  `releases.yml` run the suite against the floating `latest` and `tag`, and
+  against the exact release pairing a user installs; a release PR records
+  their result (see "Cutting a release"). A failure there is either a driver
+  regression, to be raised on the driver's side, or a dialect change that has
+  to wait for the next driver release.
+- **The push/PR suite pins one released driver and pinned server images**, so
+  it measures the dialect alone: a driver release or an Oracle image roll
+  cannot turn it red on a change that touched neither — which is exactly how a
+  server-image roll (23ai `23-slim`, 23.26.3 → 23.26.4) once reddened an
+  unrelated PR. Adopting a newer driver or server is a deliberate bump of
+  those pins, not a surprise.
 - **The driver, for its part, must pass this dialect's newest release** (its
   `SQLAlchemy` workflow checks out this repository's newest tag). A driver
-  change that breaks the released dialect fails there, on the driver's side.
-- Both masters are paired by this repository's `master` leg; it is the early
-  warning for the next pair of releases, not a gate for either.
+  change that breaks the released dialect fails there, on the driver's side;
+  this is what pairs the two masters now that no leg here runs the driver's.
 
 Release order follows: the driver releases first, then this dialect raises
-its `seerdb>=` floor and releases.
+its `seerdb>=` floor, bumps the push/PR driver pin to match, and releases.
 
 ## CI
 
@@ -130,13 +136,17 @@ Three workflows, one job definition:
 - `compliance.yml` is reusable and takes `seerdb`: `latest` (the release a
   user installs, whatever the dependency floor resolves to on PyPI), `tag`
   (the driver's newest git tag, the same release without PyPI's index lag),
-  `master` (the driver's git master) or a pinned release such as `2.5.0`.
-- `tests.yml` calls it for `latest`, `tag` and `master` on every push and
-  pull request: the first two are what the dialect is released against and
-  gate, the third is the early warning for the next driver release and does
-  not.
+  `master` (the driver's git master) or a pinned release such as `3.5.0`. The
+  Oracle server images are pinned to exact patch releases in its matrix, not
+  floating major tags, so the server never rolls forward under a run.
+- `tests.yml` pins it to one released driver — the latest stable — on every
+  push and pull request. It tests the dialect against a fixed driver and a
+  fixed server, so only a change in this repository can move its result. Bump
+  the pin (the `seerdb:` matrix value) deliberately when adopting a newer
+  driver.
 - `released.yml`, "SQLAlchemy vs released seerdb", runs it on demand from the
-  Actions tab (version box, default `latest`) and weekly.
+  Actions tab (version box, default `latest`) and weekly: this is where drift
+  against the floating released driver surfaces, out of the per-PR path.
 - `releases.yml`, "Releases (tags, and PyPI)", pairs release with release two
   ways, on demand and weekly: this repository's newest git tag against the
   driver's newest git tag, and this repository's newest PyPI release against
