@@ -107,11 +107,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The release a user installs (PyPI), the same release resolved from
-        # the driver's newest git tag (immune to PyPI's index lag), and the
-        # driver's current master: what this dialect is released against, and
-        # what it will be released against next.
-        seerdb: ["latest", "tag", "master"]
+        # Pinned to one released driver -- the latest stable -- not the
+        # floating `latest`/`tag`/`master`. This repository tests the
+        # *dialect*; the driver and the Oracle server (pinned in
+        # compliance.yml) are fixed parts of the testbed, so a driver release
+        # or a server image roll no longer turns this suite red on a change
+        # that touched neither. Bump it deliberately when adopting a newer
+        # driver, the way the SQLAlchemy pin is bumped. Drift against the
+        # driver's floating `latest`/`tag` is watched out of band by the
+        # weekly "SQLAlchemy vs released seerdb" and "Releases" workflows, and
+        # from the other side by the driver's own `SQLAlchemy` workflow.
+        seerdb: ["3.5.0"]
     uses: ./.github/workflows/compliance.yml
     with:
       seerdb: ${{ matrix.seerdb }}
