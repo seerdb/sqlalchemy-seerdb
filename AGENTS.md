@@ -136,7 +136,7 @@ Three workflows, one job definition:
 - `compliance.yml` is reusable and takes `seerdb`: `latest` (the release a
   user installs, whatever the dependency floor resolves to on PyPI), `tag`
   (the driver's newest git tag, the same release without PyPI's index lag),
-  `master` (the driver's git master) or a pinned release such as `3.5.0`. The
+  `master` (the driver's git master) or a pinned release such as `3.6.0`. The
   Oracle server images are pinned to exact patch releases in its matrix, not
   floating major tags, so the server never rolls forward under a run.
 - `tests.yml` pins it to one released driver — the latest stable — on every

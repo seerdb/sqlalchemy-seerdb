@@ -376,7 +376,7 @@ class SeerdbDialect(OracleDialect):
         # comparison the compliance suite makes, are written against values.
         # seerdb 3.0 returns a LOB OBJECT by default instead (matching
         # python-oracledb), so ask for the values this dialect is built on.
-        # The driver floor is seerdb>=3.0.0, so the option is always understood.
+        # The driver floor is seerdb>=3.6.0, so the option is always understood.
         options['fetch_lobs'] = False
         for key, value in url.query.items():
             # A repeated key arrives as a tuple; the driver takes one value.
