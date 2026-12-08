@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 # SQLAlchemy's dialect compliance suite, run against a chosen seerdb: the
-# release a user installs (`latest`), a pinned release (`3.5.0`), or the
+# release a user installs (`latest`), a pinned release (`3.6.0`), or the
 # driver's current `master`. Reusable: the push/PR workflow pins it to one
 # released driver, the on-demand ones ask for `latest`, `tag` or a release
 # pairing.
@@ -43,15 +43,15 @@ jobs:
         # of the testbed, not a moving target. A floating tag rolling forward
         # is exactly what broke this suite once -- `23-slim` advanced from
         # 23.26.3 to 23.26.4, whose login response tripped a decode bug in the
-        # released driver, with nothing in this repository changed (the 23.26.3
-        # image is the newest this driver floor is proven green against). Bump
-        # these deliberately, the way the driver and SQLAlchemy pins are.
+        # released driver (seerdb 3.5.0), with nothing in this repository
+        # changed. seerdb 3.6.0, the floor since 0.3.1, reads it. Bump these
+        # deliberately, the way the driver and SQLAlchemy pins are.
         db:
           - name: "11g"
             image: "gvenzl/oracle-xe:11.2.0.2-slim"
             service: "XE"
           - name: "23ai Free"
-            image: "gvenzl/oracle-free:23.26.3-slim"
+            image: "gvenzl/oracle-free:23.26.4-slim"
             service: "FREEPDB1"
     services:
       oracle:

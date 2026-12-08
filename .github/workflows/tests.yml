@@ -70,7 +70,7 @@ jobs:
           # transactions would mean nothing.
           args = dialect().create_connect_args(url)[1]
           # fetch_lobs is always requested now that the driver floor is
-          # seerdb>=3.0.0 (it returns LOB objects by default; this dialect is
+          # seerdb>=3.6.0 (it returns LOB objects by default; this dialect is
           # built on the values).
           assert args == {
               'host': 'h', 'port': 1521, 'user': 'u', 'password': 'p',
@@ -117,7 +117,7 @@ jobs:
         # driver's floating `latest`/`tag` is watched out of band by the
         # weekly "SQLAlchemy vs released seerdb" and "Releases" workflows, and
         # from the other side by the driver's own `SQLAlchemy` workflow.
-        seerdb: ["3.5.0"]
+        seerdb: ["3.6.0"]
     uses: ./.github/workflows/compliance.yml
     with:
       seerdb: ${{ matrix.seerdb }}
